@@ -268,7 +268,6 @@ function fmtRatio(v, fmt) {
 
 if (typeof document !== "undefined") {
   const $ = (id) => document.getElementById(id);
-  let tickerMap = null;
   let model = null;
   let activeTab = 0;
 
@@ -285,12 +284,20 @@ if (typeof document !== "undefined") {
   async function lookup(input) {
     const q = input.trim();
     if (/^\d{1,10}$/.test(q)) return { cik: q, ticker: q };
-    if (!tickerMap) tickerMap = Object.values(await api({ type: "tickers" }));
+    const res = await api({ type: "search", q });
+    const hits = ((res.hits && res.hits.hits) || []).map((h) => ({
+      cik: String(h._id),
+      name: (h._source && h._source.entity) || "",
+      tickers: ((h._source && h._source.tickers) || "").split(/[ ,]+/).filter(Boolean),
+    }));
     const up = q.toUpperCase();
-    let hit = tickerMap.find((c) => c.ticker === up);
-    if (!hit) hit = tickerMap.find((c) => c.title.toUpperCase().includes(up));
+    const hit =
+      hits.find((h) => h.tickers.includes(up)) ||
+      hits.find((h) => h.tickers.length) ||
+      hits[0];
     if (!hit) throw new Error(`Couldn't find "${q}". Try the ticker (like AAPL) or the CIK number.`);
-    return { cik: String(hit.cik_str), ticker: hit.ticker };
+    const ticker = hit.tickers.includes(up) ? up : hit.tickers[0] || q.toUpperCase();
+    return { cik: hit.cik, ticker };
   }
 
   function setStatus(msg, isError) {

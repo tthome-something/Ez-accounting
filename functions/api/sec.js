@@ -12,8 +12,11 @@ export async function onRequestGet({ request, env }) {
   const type = url.searchParams.get("type");
   let target;
 
-  if (type === "tickers") {
-    target = "https://www.sec.gov/files/company_tickers.json";
+  if (type === "search") {
+    // EDGAR's company search (the www.sec.gov ticker file blocks Cloudflare servers)
+    const q = (url.searchParams.get("q") || "").trim().slice(0, 60);
+    if (!q) return json({ error: "Type a ticker or company name" }, 400);
+    target = `https://efts.sec.gov/LATEST/search-index?keysTyped=${encodeURIComponent(q)}`;
   } else if (type === "facts") {
     const cik = (url.searchParams.get("cik") || "").replace(/\D/g, "");
     if (!cik || cik.length > 10) return json({ error: "Bad CIK" }, 400);
