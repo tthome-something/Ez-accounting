@@ -3,13 +3,11 @@
 Type a ticker and get a company's last 3 or 5 years of 10-K numbers (income statement, balance sheet, cash flow, ratios) as an Excel file. Data comes from SEC EDGAR.
 
 ## Files
-- `index.html`: the home page (problem statement, tool, how it works, Did it work?, footer)
-- `app.js`: pulls the data, builds the preview and the Excel file
-- `functions/api/sec.js`: Cloudflare Pages Function that fetches from SEC for the page
+- `public/index.html`: the home page
+- `public/app.js`: pulls the data, builds the preview and the Excel file
+- `functions/api/sec.js`: fetches from SEC for the page (SEC needs a contact email in it)
+- `worker.js` + `wrangler.jsonc`: let Cloudflare deploy this as a Worker
 
-## Deploy
-1. Put these files at the root of the GitHub repo, keeping the `functions/api/` folder as-is.
-2. In `functions/api/sec.js`, replace `your.email@school.edu` with your real email (SEC requires a contact).
-3. Cloudflare must deploy this as a **Pages** project (connected to the repo, no build command, output folder `/`). The `functions` folder only runs on Pages.
-4. Open the live link, try AAPL, and download the file.
-
+## Deploy on Cloudflare
+- As a Worker (default): build command blank, deploy command `npx wrangler deploy`.
+- As a Pages project: build command blank, output directory `public`.
