@@ -4,7 +4,7 @@
 // It only allows two requests, so it can't be used as an open proxy.
 
 // SEC asks for a name and email in the User-Agent. Put your school email here.
-const CONTACT = "Tyler Thome BMIS235 project your.email@school.edu";
+const CONTACT = "Tyler Thome BMIS235 project tthome@zagmail.gonzaga.edu";
 
 export async function onRequestGet({ request }) {
   const url = new URL(request.url);
