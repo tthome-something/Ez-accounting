@@ -3,10 +3,11 @@
 // with a contact). This function fetches from SEC for the page.
 // It only allows two requests, so it can't be used as an open proxy.
 
-// SEC asks for a name and email in the User-Agent. Put your school email here.
-const CONTACT = "Tyler Thome BMIS235 project tthome@zagmail.gonzaga.edu";
+// SEC asks for a name and email in the User-Agent. The email is kept out of
+// this public repo: it's read from a secret named SEC_CONTACT set in Cloudflare.
 
-export async function onRequestGet({ request }) {
+export async function onRequestGet({ request, env }) {
+  const CONTACT = (env && env.SEC_CONTACT) || "Tyler Thome BMIS235 project";
   const url = new URL(request.url);
   const type = url.searchParams.get("type");
   let target;
