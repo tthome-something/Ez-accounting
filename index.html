@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10-K to Excel</title>
+<style>
+  :root {
+    --ink: #1d2521;
+    --muted: #5d6a63;
+    --paper: #f7f6f1;
+    --card: #ffffff;
+    --line: #dcdcd2;
+    --green: #1f6b45;
+    --green-soft: #e6f0ea;
+    --red: #a23a2a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    line-height: 1.55;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
+  header.top {
+    border-bottom: 1px solid var(--line);
+    background: var(--card);
+  }
+  header.top .wrap {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 14px; padding-bottom: 14px;
+  }
+  .brand { font-weight: 700; letter-spacing: .2px; }
+  .brand span { color: var(--green); }
+  nav a { color: var(--muted); text-decoration: none; margin-left: 18px; font-size: 15px; }
+  nav a:hover { color: var(--green); }
+
+  section { padding: 36px 0 8px; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 6px; }
+  h2 { font-size: 21px; margin: 0 0 14px; }
+  .lede { color: var(--muted); margin: 0 0 20px; }
+
+  /* Problem statement: three lines, your own words */
+  .problem {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--green);
+    border-radius: 8px;
+    padding: 18px 22px;
+  }
+  .problem dl { margin: 0; display: grid; grid-template-columns: 170px 1fr; gap: 10px 18px; }
+  .problem dt { font-weight: 600; color: var(--green); }
+  .problem dd { margin: 0; }
+
+  /* Placeholder text you still need to replace */
+  .todo {
+    background: #fff6d6;
+    border: 1px dashed #c9a227;
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: #6b5510;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 22px;
+  }
+  form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  input, select {
+    font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff;
+  }
+  input { width: 260px; }
+  button {
+    font: inherit; font-weight: 600; cursor: pointer; border-radius: 6px; padding: 10px 18px;
+    border: 1px solid var(--green); background: var(--green); color: #fff;
+  }
+  button:disabled { opacity: .6; cursor: wait; }
+  button.secondary { background: #fff; color: var(--green); }
+  .status { margin: 14px 0 0; color: var(--muted); min-height: 1.5em; }
+  .status.error { color: var(--red); }
+
+  #preview { margin-top: 22px; }
+  .preview-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .preview-head h3 { margin: 0; font-size: 18px; }
+  .units { color: var(--muted); font-size: 14px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 10px; }
+  .tab {
+    background: #fff; color: var(--ink); border: 1px solid var(--line); font-weight: 500; padding: 7px 12px; font-size: 14px;
+  }
+  .tab.on { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 8px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { background: #f1f1ea; text-align: right; font-weight: 600; }
+  th:first-child, td:first-child { text-align: left; }
+  td { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr:last-child td { border-bottom: none; }
+  .actions { margin-top: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .fine { font-size: 13px; color: var(--muted); }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  .step b { display: block; margin-bottom: 4px; }
+  .step p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .worked p { margin: 0 0 12px; }
+
+  footer { margin-top: 44px; border-top: 1px solid var(--line); background: var(--card); }
+  footer .wrap { padding-top: 18px; padding-bottom: 18px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 14px; color: var(--muted); }
+  footer strong { color: var(--ink); }
+
+  @media (max-width: 640px) {
+    .problem dl { grid-template-columns: 1fr; gap: 2px; }
+    .problem dd { margin-bottom: 10px; }
+    .steps { grid-template-columns: 1fr; }
+    input { width: 100%; }
+    form > div { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">10-K <span>to Excel</span></div>
+    <nav>
+      <a href="#tool">Tool</a>
+      <a href="#did-it-work">Did it work?</a>
+      <!-- Add this link once slides.html exists (needed for the final presentation): -->
+      <!-- <a href="slides.html">Presentation</a> -->
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ PROBLEM STATEMENT: write this yourself, no AI ============ -->
+  <section id="problem">
+    <div class="problem">
+      <dl>
+        <dt>The problem</dt>
+        <dd><span class="todo">Write in your own words: what the problem is and who has it.</span></dd>
+        <dt>How I found it</dt>
+        <dd><span class="todo">Write in your own words: where you saw this problem (Problem Explorer, class, work, a friend).</span></dd>
+        <dt>What "fixed" looks like</dt>
+        <dd><span class="todo">Write in your own words: what is different when it's solved (time saved, fewer errors, etc.).</span></dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ============ SOLUTION ============ -->
+  <section id="tool">
+    <h1>Pull a company's 10-K numbers into Excel</h1>
+    <p class="lede">Type a ticker. The site pulls the annual numbers the company filed with the SEC and puts them into an income statement, balance sheet, cash flow statement and a ratios sheet you can download.</p>
+
+    <div class="card">
+      <form id="form">
+        <div>
+          <label for="ticker">Ticker, company name or CIK</label>
+          <input id="ticker" required placeholder="e.g. AAPL, Nike, 320193" autocomplete="off">
+        </div>
+        <div>
+          <label for="years">Years</label>
+          <select id="years">
+            <option value="3" selected>Last 3</option>
+            <option value="5">Last 5</option>
+          </select>
+        </div>
+        <div>
+          <button id="go" type="submit">Pull financials</button>
+        </div>
+      </form>
+      <p id="status" class="status" aria-live="polite"></p>
+
+      <div id="preview" hidden>
+        <div class="preview-head">
+          <h3 id="company"></h3>
+          <span id="units" class="units"></span>
+        </div>
+        <div id="tabs" class="tabs"></div>
+        <div class="table-wrap"><table id="table"></table></div>
+        <div class="actions">
+          <button id="download" type="button">Download Excel (.xlsx)</button>
+          <span class="fine">Each sheet lists the XBRL tag behind every line, so you can check it against the filing.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step"><b>1. Find the company</b><p>The ticker is matched to the company's SEC ID (CIK).</p></div>
+      <div class="step"><b>2. Pull the filings</b><p>Numbers come from SEC EDGAR's XBRL data, using only 10-K annual reports.</p></div>
+      <div class="step"><b>3. Build the workbook</b><p>Three statements plus a ratios sheet with live formulas, ready to open in Excel.</p></div>
+    </div>
+    <p class="fine">Limits: U.S. filers only (foreign companies that file a 20-F won't show up). Companies label some items differently, so a line can be blank when the company didn't report it that way.</p>
+  </section>
+
+  <!-- ============ DID IT WORK?: write this yourself, no AI ============ -->
+  <section id="did-it-work" class="worked">
+    <h2>Did it work?</h2>
+    <p><span class="todo">Who tested it (someone who actually has the problem) and what they tried it on.</span></p>
+    <p><span class="todo">What happened: what worked, what confused them, how long it took compared to doing it by hand.</span></p>
+    <p><span class="todo">What you changed after testing, and why.</span></p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Built by <strong>Tyler Thome</strong> · BMIS 235 Final Project</span>
+    <span>Data: SEC EDGAR. Check numbers against the actual 10-K before relying on them.</span>
+  </div>
+</footer>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
