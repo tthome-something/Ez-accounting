@@ -13,6 +13,3 @@ Type a ticker and get a company's last 3 or 5 years of 10-K numbers (income stat
 3. Cloudflare must deploy this as a **Pages** project (connected to the repo, no build command, output folder `/`). The `functions` folder only runs on Pages.
 4. Open the live link, try AAPL, and download the file.
 
-## Before submitting
-- Write the three problem lines and the "Did it work?" section yourself (the yellow boxes).
-- Add `slides.html` for the final and uncomment the Presentation link in the nav.
