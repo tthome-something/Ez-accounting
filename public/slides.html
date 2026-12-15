@@ -48,13 +48,14 @@
     border-left: 6px solid var(--green);
     border-radius: 8px;
     padding: 1.6cqw 2.2cqw;
+    margin-bottom: 2.5cqw;
     font-size: clamp(13px, 2cqw, 22px);
   }
   .problem b { color: var(--green); }
 
   .cards { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 2cqw; }
   .card {
-    display: block; text-decoration: none; color: inherit; text-align: left;
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; text-decoration: none; color: inherit; text-align: left;
     font: inherit;
     background: var(--card);
     border: 1px solid var(--line);
